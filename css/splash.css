@@ -1,0 +1,455 @@
+/* ========================================
+   SPLASH SCREEN - Animation de l'œil
+   ======================================== */
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #0b0705;
+  transition: opacity 0.8s, visibility 0.8s;
+}
+
+.splash.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.splash-c {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* --- Conteneur de l'œil --- */
+.eye-container {
+  position: relative;
+  width: min(600px, 90vw);
+  height: min(400px, 60vw);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* --- L'œil complet --- */
+.eye {
+  position: relative;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    #f5f0e6 0%,
+    #e8dcc8 60%,
+    #d4c4a8 100%
+  );
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.15),
+    0 0 80px rgba(201, 162, 39, 0.2), 0 0 120px rgba(201, 162, 39, 0.1);
+  overflow: hidden;
+}
+
+.eye::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+      ellipse at 20% 30%,
+      rgba(180, 80, 80, 0.08) 0%,
+      transparent 30%
+    ),
+    radial-gradient(
+      ellipse at 80% 25%,
+      rgba(180, 80, 80, 0.06) 0%,
+      transparent 25%
+    ),
+    radial-gradient(
+      ellipse at 75% 70%,
+      rgba(180, 80, 80, 0.07) 0%,
+      transparent 28%
+    );
+  border-radius: 50%;
+}
+
+/* --- Iris --- */
+.iris {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    #1a1408 0%,
+    #2d2010 20%,
+    #4a3520 35%,
+    #6b4a28 50%,
+    #8b6830 65%,
+    #a07830 80%,
+    #b08838 100%
+  );
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 0, 0, 0.3);
+  animation: irisExpand 2s ease-out 0.3s forwards;
+}
+
+.iris::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    transparent 0deg 3deg,
+    rgba(201, 162, 39, 0.15) 3deg 6deg
+  );
+  animation: irisRotate 20s linear infinite;
+}
+
+.iris::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 35%,
+    rgba(255, 255, 255, 0.15) 0%,
+    transparent 50%
+  );
+}
+
+/* --- Pupille --- */
+.pupil {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 40% 40%,
+    #1a1408 0%,
+    #0a0804 70%,
+    #000 100%
+  );
+  box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.8), 0 0 10px rgba(0, 0, 0, 0.5);
+  animation: pupilDilate 2s ease-out 0.3s forwards;
+}
+
+.pupil::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  filter: blur(1px);
+}
+
+.pupil::after {
+  content: '';
+  position: absolute;
+  top: 18px;
+  left: 22px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+/* --- Paupières --- */
+.eyelid {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 400px;
+  height: 220px;
+  background: #0b0705;
+  z-index: 10;
+}
+
+.eyelid-top {
+  top: -60px;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  animation: eyelidTopOpen 2s ease-out forwards,
+    eyelidTopClose 1.2s ease-in 2.8s forwards;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8),
+    inset 0 -5px 20px rgba(139, 105, 20, 0.1);
+}
+
+.eyelid-bottom {
+  bottom: -60px;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  animation: eyelidBottomOpen 2s ease-out forwards,
+    eyelidBottomClose 1.2s ease-in 2.8s forwards;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.8),
+    inset 0 5px 20px rgba(139, 105, 20, 0.1);
+}
+
+/* --- Cils --- */
+.eyelashes {
+  position: absolute;
+  bottom: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 320px;
+  height: 30px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.lash {
+  width: 2px;
+  height: 20px;
+  background: linear-gradient(to bottom, #2a1f15, transparent);
+  border-radius: 50%;
+  transform-origin: top center;
+}
+
+.lash:nth-child(odd) {
+  height: 25px;
+}
+
+.lash:nth-child(1) {
+  transform: rotate(-35deg);
+}
+.lash:nth-child(2) {
+  transform: rotate(-28deg);
+}
+.lash:nth-child(3) {
+  transform: rotate(-20deg);
+}
+.lash:nth-child(4) {
+  transform: rotate(-12deg);
+}
+.lash:nth-child(5) {
+  transform: rotate(-5deg);
+}
+.lash:nth-child(6) {
+  transform: rotate(0deg);
+}
+.lash:nth-child(7) {
+  transform: rotate(5deg);
+}
+.lash:nth-child(8) {
+  transform: rotate(12deg);
+}
+.lash:nth-child(9) {
+  transform: rotate(20deg);
+}
+.lash:nth-child(10) {
+  transform: rotate(28deg);
+}
+.lash:nth-child(11) {
+  transform: rotate(35deg);
+}
+
+/* --- Lueur mystique --- */
+.mystic-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 350px;
+  height: 350px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(201, 162, 39, 0.15) 0%,
+    transparent 70%
+  );
+  animation: glowPulse 2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* --- Orbites mystiques --- */
+.orbit-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px dashed rgba(201, 162, 39, 0.2);
+  border-radius: 50%;
+  animation: orbitSpin 8s linear infinite;
+}
+
+.orbit-ring:nth-child(1) {
+  width: 380px;
+  height: 380px;
+}
+
+.orbit-ring:nth-child(2) {
+  width: 450px;
+  height: 450px;
+  animation-direction: reverse;
+  animation-duration: 12s;
+}
+
+.orbit-particle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--gold);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--gold);
+  animation: particlePulse 1.5s ease-in-out infinite;
+}
+
+.orbit-ring:nth-child(1) .orbit-particle:nth-child(1) {
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.orbit-ring:nth-child(1) .orbit-particle:nth-child(2) {
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, 50%);
+  animation-delay: 0.5s;
+}
+
+.orbit-ring:nth-child(2) .orbit-particle:nth-child(1) {
+  top: 50%;
+  left: 0;
+  transform: translate(-50%, -50%);
+  animation-delay: 0.25s;
+}
+
+.orbit-ring:nth-child(2) .orbit-particle:nth-child(2) {
+  top: 50%;
+  right: 0;
+  transform: translate(50%, -50%);
+  animation-delay: 0.75s;
+}
+
+/* --- Texte du loader --- */
+.loader-text {
+  position: absolute;
+  bottom: -80px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: space-between;
+  width: 320px;
+  color: rgba(201, 162, 39, 0.8);
+  font-variant: small-caps;
+  letter-spacing: 0.1em;
+  font-size: 14px;
+}
+
+#timer {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ========================================
+   ANIMATIONS
+   ======================================== */
+
+@keyframes eyelidTopOpen {
+  0% {
+    top: 60px;
+  }
+  100% {
+    top: -60px;
+  }
+}
+
+@keyframes eyelidBottomOpen {
+  0% {
+    bottom: 60px;
+  }
+  100% {
+    bottom: -60px;
+  }
+}
+
+@keyframes eyelidTopClose {
+  0% {
+    top: -60px;
+  }
+  100% {
+    top: 60px;
+  }
+}
+
+@keyframes eyelidBottomClose {
+  0% {
+    bottom: -60px;
+  }
+  100% {
+    bottom: 60px;
+  }
+}
+
+@keyframes irisExpand {
+  0% {
+    width: 60px;
+    height: 60px;
+    opacity: 0.5;
+  }
+  100% {
+    width: 160px;
+    height: 160px;
+    opacity: 1;
+  }
+}
+
+@keyframes pupilDilate {
+  0% {
+    width: 40px;
+    height: 40px;
+  }
+  50% {
+    width: 35px;
+    height: 35px;
+  }
+  100% {
+    width: 50px;
+    height: 50px;
+  }
+}
+
+@keyframes irisRotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes glowPulse {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+}
+
+@keyframes orbitSpin {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes particlePulse {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+}

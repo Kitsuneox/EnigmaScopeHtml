@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EnigmaScope - Mes Projets</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --p50: #fefdfb; --p100: #fdf8f0; --p200: #f7eed8; --p300: #efe0bb;
+      --p400: #e4cea0; --p500: #d4b896; --ink: #2c1810; --ink2: #4a3728;
+      --ink3: #6b5344; --ink4: #8b7355; --gold: #b8860b; --gold2: #d4a84b;
+      --emerald: #065f46; --amber: #b45309; --rose: #9f1239; --sapphire: #1e40af;
+      --green: #059669; --orange: #d97706; --red: #dc2626;
+      --shadow: 0 4px 6px -1px rgba(44, 24, 16, 0.07);
+      --shadow-lg: 0 10px 15px -3px rgba(44, 24, 16, 0.08);
+      --font-d: 'Cormorant Garamond', Georgia, serif;
+      --font-b: 'Source Sans 3', system-ui, sans-serif;
+      --r: 0.5rem; --r-lg: 0.75rem; --r-xl: 1rem;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: var(--font-b); font-size: 16px; line-height: 1.6; color: var(--ink); background: linear-gradient(180deg, var(--p100), var(--p200)); min-height: 100vh; }
+
+    /* Header */
+    .header { position: sticky; top: 0; z-index: 100; background: rgba(253, 248, 240, 0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--p300); }
+    .header-i { max-width: 1200px; margin: 0 auto; padding: 0 1.25rem; display: flex; align-items: center; justify-content: space-between; height: 56px; }
+    .logo { display: flex; align-items: center; gap: 0.4rem; cursor: pointer; text-decoration: none; }
+    .logo-i { width: 36px; height: 36px; background: linear-gradient(135deg, var(--gold), var(--ink)); border-radius: var(--r); display: flex; align-items: center; justify-content: center; }
+    .logo-i svg { width: 20px; height: 20px; color: var(--p100); }
+    .logo-t { font-family: var(--font-d); font-size: 1.25rem; font-weight: 600; color: var(--ink); }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem; }
+    
+    /* Page Header */
+    .page-header { padding: 2rem 0 1.5rem; }
+    .page-title { font-family: var(--font-d); font-size: 1.75rem; font-weight: 600; color: var(--ink); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.6rem; }
+    .page-title i { width: 32px; height: 32px; color: var(--gold); }
+    .page-desc { font-size: 1rem; color: var(--ink3); max-width: 700px; }
+
+    /* Toolbar */
+    .toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem; padding: 1rem; background: var(--p50); border: 1px solid var(--p300); border-radius: var(--r-xl); }
+    .search-box { position: relative; flex: 1; min-width: 250px; max-width: 400px; }
+    .search-box input { width: 100%; padding: 0.5rem 1rem 0.5rem 2.5rem; font-family: var(--font-b); font-size: 0.9rem; color: var(--ink); background: var(--p100); border: 1px solid var(--p300); border-radius: var(--r); }
+    .search-box input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.1); }
+    .search-box i { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--ink4); }
+    .toolbar-actions { display: flex; gap: 0.5rem; }
+
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.5rem 1rem; font-family: var(--font-b); font-size: 0.85rem; font-weight: 500; border: none; border-radius: var(--r); cursor: pointer; transition: all 0.15s; }
+    .btn i { width: 16px; height: 16px; }
+    .btn-primary { background: linear-gradient(135deg, var(--gold), var(--gold2)); color: #fff; box-shadow: var(--shadow); }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+    .btn-secondary { background: var(--p200); color: var(--ink2); border: 1px solid var(--p400); }
+    .btn-secondary:hover { background: var(--p300); }
+
+    /* Projects Grid */
+    .projects-grid { display: grid; gap: 1.25rem; margin-bottom: 3rem; }
+    @media (min-width: 640px) { .projects-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 900px) { .projects-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .project-card { background: var(--p50); border: 1px solid var(--p300); border-radius: var(--r-xl); overflow: hidden; cursor: pointer; transition: all 0.2s; position: relative; }
+    .project-card:hover { border-color: var(--gold); box-shadow: var(--shadow-lg); transform: translateY(-3px); }
+    .project-card.new-project { border: 2px dashed var(--p400); display: flex; align-items: center; justify-content: center; min-height: 200px; }
+    .project-card.new-project:hover { border-color: var(--gold); background: var(--p100); }
+    
+    .new-project-content { text-align: center; color: var(--ink3); }
+    .new-project-icon { width: 48px; height: 48px; margin: 0 auto 0.75rem; background: var(--p200); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .new-project-icon i { width: 24px; height: 24px; }
+    .new-project-text { font-size: 0.95rem; font-weight: 500; }
+
+    .project-header { padding: 1.25rem; background: linear-gradient(135deg, var(--p100), var(--p200)); border-bottom: 1px solid var(--p300); }
+    .project-title { font-family: var(--font-d); font-size: 1.1rem; font-weight: 600; color: var(--ink); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+    .project-icon { width: 32px; height: 32px; background: linear-gradient(135deg, var(--gold), var(--ink)); border-radius: var(--r); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .project-icon i { width: 16px; height: 16px; color: var(--p100); }
+    .project-meta { display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: 0.75rem; color: var(--ink3); }
+    .project-meta span { display: flex; align-items: center; gap: 0.3rem; }
+    .project-meta i { width: 13px; height: 13px; }
+
+    .project-body { padding: 1.25rem; }
+    .project-enigmas { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.75rem; }
+    .enigma-badge { padding: 0.2rem 0.5rem; background: var(--p200); color: var(--ink2); font-size: 0.7rem; font-weight: 500; border-radius: 50px; }
+    .project-files { font-size: 0.8rem; color: var(--ink3); display: flex; align-items: center; gap: 0.35rem; }
+    .project-files i { width: 14px; height: 14px; }
+
+    .project-footer { padding: 0.75rem 1.25rem; background: var(--p100); border-top: 1px solid var(--p200); display: flex; justify-content: space-between; align-items: center; }
+    .project-score { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; }
+    .score-circle-mini { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; }
+    .score-circle-mini.green { background: #d1fae5; color: #065f46; }
+    .score-circle-mini.orange { background: #fef3c7; color: #92400e; }
+    .score-circle-mini.red { background: #fee2e2; color: #991b1b; }
+    .project-actions { display: flex; gap: 0.25rem; }
+    .btn-icon { width: 32px; height: 32px; padding: 0; background: transparent; border: none; color: var(--ink3); cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: var(--r); transition: all 0.15s; }
+    .btn-icon:hover { background: var(--p200); color: var(--ink); }
+    .btn-icon i { width: 16px; height: 16px; }
+
+    /* Modal */
+    .modal-overlay { position: fixed; inset: 0; z-index: 9000; background: rgba(44, 24, 16, 0.6); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 1rem; }
+    .modal-overlay.show { display: flex; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    
+    .modal { background: var(--p50); border: 1px solid var(--p300); border-radius: var(--r-xl); width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg); animation: slideUp 0.3s ease; }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    
+    .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--p200); }
+    .modal-title { font-family: var(--font-d); font-size: 1.25rem; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 0.5rem; }
+    .modal-title i { width: 24px; height: 24px; color: var(--gold); }
+    .modal-close { background: none; border: none; cursor: pointer; color: var(--ink3); padding: 0.25rem; border-radius: var(--r); }
+    .modal-close:hover { background: var(--p200); }
+    .modal-close i { width: 20px; height: 20px; }
+    
+    .modal-body { padding: 1.5rem; }
+    .form-group { margin-bottom: 1.25rem; }
+    .form-label { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--ink2); }
+    .form-label i { width: 16px; height: 16px; opacity: 0.7; }
+    .form-input { width: 100%; padding: 0.75rem; font-family: var(--font-b); font-size: 0.95rem; color: var(--ink); background: var(--p100); border: 1px solid var(--p300); border-radius: var(--r); transition: all 0.15s; }
+    .form-input:hover { border-color: var(--p400); }
+    .form-input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.1); }
+    .form-hint { font-size: 0.75rem; color: var(--ink4); margin-top: 0.4rem; }
+    textarea.form-input { min-height: 100px; resize: vertical; }
+
+    /* File Upload Zone */
+    .upload-zone { border: 2px dashed var(--p400); border-radius: var(--r-lg); padding: 2rem; text-align: center; background: var(--p100); cursor: pointer; transition: all 0.2s; }
+    .upload-zone:hover { border-color: var(--gold); background: var(--p200); }
+    .upload-zone.dragover { border-color: var(--gold); background: rgba(184, 134, 11, 0.1); }
+    .upload-icon { width: 48px; height: 48px; margin: 0 auto 0.75rem; background: var(--p200); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .upload-icon i { width: 24px; height: 24px; color: var(--gold); }
+    .upload-text { font-size: 0.95rem; color: var(--ink2); margin-bottom: 0.35rem; }
+    .upload-hint { font-size: 0.75rem; color: var(--ink4); }
+    .upload-input { display: none; }
+
+    /* Files List */
+    .files-list { margin-top: 1rem; }
+    .file-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: var(--p100); border: 1px solid var(--p300); border-radius: var(--r); margin-bottom: 0.5rem; }
+    .file-icon { width: 36px; height: 36px; background: var(--p200); border-radius: var(--r); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .file-icon i { width: 18px; height: 18px; color: var(--gold); }
+    .file-info { flex: 1; min-width: 0; }
+    .file-name { font-size: 0.85rem; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-size { font-size: 0.7rem; color: var(--ink4); }
+    .file-remove { background: none; border: none; cursor: pointer; color: var(--ink4); padding: 0.25rem; }
+    .file-remove:hover { color: var(--red); }
+    .file-remove i { width: 16px; height: 16px; }
+
+    .modal-footer { display: flex; justify-content: flex-end; gap: 0.75rem; padding: 1rem 1.5rem; border-top: 1px solid var(--p200); }
+
+    /* Empty State */
+    .empty-state { text-align: center; padding: 3rem 1rem; }
+    .empty-icon { width: 64px; height: 64px; margin: 0 auto 1rem; background: var(--p200); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .empty-icon i { width: 32px; height: 32px; color: var(--ink4); }
+    .empty-title { font-family: var(--font-d); font-size: 1.25rem; font-weight: 600; color: var(--ink2); margin-bottom: 0.5rem; }
+    .empty-text { font-size: 0.95rem; color: var(--ink3); margin-bottom: 1.5rem; }
+
+    /* Toast */
+    .toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 10000; }
+    .toast { display: flex; align-items: center; gap: 0.6rem; padding: 0.75rem 1rem; background: var(--p50); border: 1px solid var(--p300); border-radius: var(--r-lg); box-shadow: var(--shadow-lg); animation: slideIn 0.3s ease; }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .toast i { width: 18px; height: 18px; }
+    .toast.success i { color: var(--green); }
+    .toast.error i { color: var(--red); }
+    .toast.warning i { color: var(--orange); }
+  </style>
+</head>
+<body>
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-i">
+      <a href="index.html" class="logo">
+        <div class="logo-i">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/>
+          </svg>
+        </div>
+        <span class="logo-t">EnigmaScope</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Page Header -->
+    <div class="page-header">
+      <h1 class="page-title">
+        <i data-lucide="folder-open"></i>
+        Mes Projets
+      </h1>
+      <p class="page-desc">
+        Organisez vos recherches par projet. Ajoutez des documents, analysez vos raisonnements et suivez votre progression.
+      </p>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-box">
+        <i data-lucide="search"></i>
+        <input type="text" id="searchInput" placeholder="Rechercher un projet..." oninput="searchProjects()">
+      </div>
+      <div class="toolbar-actions">
+        <button class="btn btn-secondary" onclick="sortProjects()">
+          <i data-lucide="arrow-down-up"></i>
+          Trier
+        </button>
+        <button class="btn btn-primary" onclick="openCreateProjectModal()">
+          <i data-lucide="plus"></i>
+          Nouveau projet
+        </button>
+      </div>
+    </div>
+
+    <!-- Projects Grid -->
+    <div class="projects-grid" id="projectsGrid">
+      <!-- Filled by JS -->
+    </div>
+
+    <!-- Empty State (shown when no projects) -->
+    <div class="empty-state" id="emptyState" style="display:none">
+      <div class="empty-icon">
+        <i data-lucide="folder-plus"></i>
+      </div>
+      <h2 class="empty-title">Aucun projet pour le moment</h2>
+      <p class="empty-text">Créez votre premier projet pour commencer à organiser vos recherches</p>
+      <button class="btn btn-primary" onclick="openCreateProjectModal()">
+        <i data-lucide="plus"></i>
+        Créer mon premier projet
+      </button>
+    </div>
+  </main>
+
+  <!-- Modal: Create/Edit Project -->
+  <div class="modal-overlay" id="projectModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">
+          <i data-lucide="folder-plus"></i>
+          <span id="modalTitle">Nouveau projet</span>
+        </h2>
+        <button class="modal-close" onclick="closeProjectModal()">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="projectForm" onsubmit="saveProject(event)">
+          <!-- Project Name -->
+          <div class="form-group">
+            <label class="form-label">
+              <i data-lucide="tag"></i>
+              Nom du projet
+            </label>
+            <input 
+              type="text" 
+              class="form-input" 
+              id="projectName" 
+              placeholder="Ex: C-PAN, Solution Bourges, Hypothèse Nord..."
+              required
+            >
+            <p class="form-hint">Choisissez un nom court et mémorable</p>
+          </div>
+
+          <!-- Description -->
+          <div class="form-group">
+            <label class="form-label">
+              <i data-lucide="file-text"></i>
+              Description (optionnel)
+            </label>
+            <textarea 
+              class="form-input" 
+              id="projectDescription" 
+              placeholder="Décrivez brièvement votre projet et vos hypothèses..."
+            ></textarea>
+          </div>
+
+          <!-- Enigmas Selection -->
+          <div class="form-group">
+            <label class="form-label">
+              <i data-lucide="puzzle"></i>
+              Énigmes concernées
+            </label>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:0.5rem">
+              <label style="display:flex;align-items:center;gap:0.4rem;padding:0.5rem;background:var(--p100);border:1px solid var(--p300);border-radius:var(--r);cursor:pointer">
+                <input type="checkbox" name="enigmas" value="530" style="width:16px;height:16px">
+                <span style="font-size:0.85rem">530</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:0.4rem;padding:0.5rem;background:var(--p100);border:1px solid var(--p300);border-radius:var(--r);cursor:pointer">
+                <input type="checkbox" name="enigmas" value="780" style="width:16px;height:16px">
+                <span style="font-size:0.85rem">780</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:0.4rem;padding:0.5rem;background:var(--p100);border:1px solid var(--p300);border-radius:var(--r);cursor:pointer">
+                <input type="checkbox" name="enigmas" value="470" style="width:16px;height:16px">
+                <span style="font-size:0.85rem">470</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:0.4rem;padding:0.5rem;background:var(--p100);border:1px solid var(--p300);border-radius:var(--r);cursor:pointer">
+                <input type="checkbox" name="enigmas" value="580" style="width:16px;height:16px">
+                <span style="font-size:0.85rem">580</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:0.4rem;padding:0.5rem;background:var(--p100);border:1px solid var(--p300);border-radius:var(--r);cursor:pointer">
+                <input type="checkbox" name="enigmas" value="600" style="width:16px;height:16px">
+                <span style="font-size:0.85rem">600</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- File Upload -->
+          <div class="form-group">
+            <label class="form-label">
+              <i data-lucide="paperclip"></i>
+              Documents de référence
+            </label>
+            <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+              <div class="upload-icon">
+                <i data-lucide="upload"></i>
+              </div>
+              <p class="upload-text">Cliquez ou déposez vos fichiers ici</p>
+              <p class="upload-hint">PDF, Word, images, notes... (Max 10 Mo par fichier)</p>
+            </div>
+            <input type="file" id="fileInput" class="upload-input" multiple accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png" onchange="handleFiles(this.files)">
+            <div class="files-list" id="filesList"></div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeProjectModal()">Annuler</button>
+        <button class="btn btn-primary" onclick="document.getElementById('projectForm').requestSubmit()">
+          <i data-lucide="check"></i>
+          Créer le projet
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>
+    // Projects Database (localStorage)
+    let projects = [];
+    let currentFiles = [];
+    let editingProjectId = null;
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      loadProjects();
+      renderProjects();
+      setupDragAndDrop();
+      lucide.createIcons();
+    });
+
+    // Load projects from localStorage
+    function loadProjects() {
+      const stored = localStorage.getItem('enigmascope_projects');
+      if (stored) {
+        projects = JSON.parse(stored);
+      }
+    }
+
+    // Save projects to localStorage
+    function saveProjectsToStorage() {
+      localStorage.setItem('enigmascope_projects', JSON.stringify(projects));
+    }
+
+    // Render projects grid
+    function renderProjects(filteredProjects = null) {
+      const grid = document.getElementById('projectsGrid');
+      const emptyState = document.getElementById('emptyState');
+      const projectsToRender = filteredProjects || projects;
+
+      if (projectsToRender.length === 0 && !filteredProjects) {
+        grid.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+      
+      grid.innerHTML = projectsToRender.map(project => `
+        <div class="project-card" onclick="openProject('${project.id}')">
+          <div class="project-header">
+            <div class="project-title">
+              <div class="project-icon">
+                <i data-lucide="folder"></i>
+              </div>
+              ${escapeHtml(project.name)}
+            </div>
+            <div class="project-meta">
+              <span>
+                <i data-lucide="calendar"></i>
+                ${formatDate(project.createdAt)}
+              </span>
+              <span>
+                <i data-lucide="clock"></i>
+                ${formatDate(project.updatedAt)}
+              </span>
+            </div>
+          </div>
+          <div class="project-body">
+            ${project.enigmas && project.enigmas.length > 0 ? `
+              <div class="project-enigmas">
+                ${project.enigmas.map(e => `<span class="enigma-badge">${e}</span>`).join('')}
+              </div>
+            ` : ''}
+            ${project.files && project.files.length > 0 ? `
+              <div class="project-files">
+                <i data-lucide="paperclip"></i>
+                ${project.files.length} document${project.files.length > 1 ? 's' : ''}
+              </div>
+            ` : ''}
+          </div>
+          <div class="project-footer">
+            <div class="project-score">
+              ${project.lastScore ? `
+                <div class="score-circle-mini ${getScoreClass(project.lastScore)}">
+                  ${project.lastScore}
+                </div>
+                <span>Dernier score</span>
+              ` : '<span style="color:var(--ink4);font-size:0.8rem">Aucune analyse</span>'}
+            </div>
+            <div class="project-actions" onclick="event.stopPropagation()">
+              <button class="btn-icon" onclick="editProject('${project.id}')" title="Modifier">
+                <i data-lucide="edit-2"></i>
+              </button>
+              <button class="btn-icon" onclick="deleteProject('${project.id}')" title="Supprimer">
+                <i data-lucide="trash-2"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    // Open project (redirect to tool with project context)
+    function openProject(projectId) {
+      const project = projects.find(p => p.id === projectId);
+      if (!project) return;
+      
+      // Store current project in sessionStorage
+      sessionStorage.setItem('current_project', JSON.stringify(project));
+      
+      // Redirect to tool
+      window.location.href = 'tool-improved.html';
+    }
+
+    // Open create project modal
+    function openCreateProjectModal() {
+      editingProjectId = null;
+      document.getElementById('modalTitle').textContent = 'Nouveau projet';
+      document.getElementById('projectName').value = '';
+      document.getElementById('projectDescription').value = '';
+      document.querySelectorAll('input[name="enigmas"]').forEach(cb => cb.checked = false);
+      currentFiles = [];
+      renderFilesList();
+      document.getElementById('projectModal').classList.add('show');
+      lucide.createIcons();
+    }
+
+    // Close modal
+    function closeProjectModal() {
+      document.getElementById('projectModal').classList.remove('show');
+      currentFiles = [];
+    }
+
+    // Save project
+    function saveProject(event) {
+      event.preventDefault();
+      
+      const name = document.getElementById('projectName').value.trim();
+      const description = document.getElementById('projectDescription').value.trim();
+      const enigmas = Array.from(document.querySelectorAll('input[name="enigmas"]:checked')).map(cb => cb.value);
+      
+      if (!name) {
+        showToast('Veuillez entrer un nom de projet', 'error');
+        return;
+      }
+
+      const project = {
+        id: editingProjectId || Date.now().toString(),
+        name,
+        description,
+        enigmas,
+        files: currentFiles,
+        createdAt: editingProjectId ? projects.find(p => p.id === editingProjectId).createdAt : new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        lastScore: editingProjectId ? projects.find(p => p.id === editingProjectId).lastScore : null
+      };
+
+      if (editingProjectId) {
+        const index = projects.findIndex(p => p.id === editingProjectId);
+        projects[index] = project;
+        showToast('Projet modifié avec succès');
+      } else {
+        projects.unshift(project);
+        showToast('Projet créé avec succès');
+      }
+
+      saveProjectsToStorage();
+      renderProjects();
+      closeProjectModal();
+    }
+
+    // Edit project
+    function editProject(projectId) {
+      const project = projects.find(p => p.id === projectId);
+      if (!project) return;
+
+      editingProjectId = projectId;
+      document.getElementById('modalTitle').textContent = 'Modifier le projet';
+      document.getElementById('projectName').value = project.name;
+      document.getElementById('projectDescription').value = project.description || '';
+      
+      document.querySelectorAll('input[name="enigmas"]').forEach(cb => {
+        cb.checked = project.enigmas.includes(cb.value);
+      });
+      
+      currentFiles = [...(project.files || [])];
+      renderFilesList();
+      
+      document.getElementById('projectModal').classList.add('show');
+      lucide.createIcons();
+    }
+
+    // Delete project
+    function deleteProject(projectId) {
+      if (!confirm('Êtes-vous sûr de vouloir supprimer ce projet ?')) return;
+      
+      projects = projects.filter(p => p.id !== projectId);
+      saveProjectsToStorage();
+      renderProjects();
+      showToast('Projet supprimé');
+    }
+
+    // Handle file upload
+    function handleFiles(files) {
+      Array.from(files).forEach(file => {
+        if (file.size > 10 * 1024 * 1024) {
+          showToast(`${file.name} est trop volumineux (max 10 Mo)`, 'warning');
+          return;
+        }
+
+        // In production, upload to server
+        // For now, store metadata only
+        currentFiles.push({
+          id: Date.now() + Math.random(),
+          name: file.name,
+          size: file.size,
+          type: file.type,
+          uploadedAt: new Date().toISOString()
+        });
+      });
+
+      renderFilesList();
+    }
+
+    // Render files list
+    function renderFilesList() {
+      const container = document.getElementById('filesList');
+      if (currentFiles.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = currentFiles.map(file => `
+        <div class="file-item">
+          <div class="file-icon">
+            <i data-lucide="${getFileIcon(file.type)}"></i>
+          </div>
+          <div class="file-info">
+            <div class="file-name">${escapeHtml(file.name)}</div>
+            <div class="file-size">${formatFileSize(file.size)}</div>
+          </div>
+          <button class="file-remove" onclick="removeFile('${file.id}')">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    // Remove file
+    function removeFile(fileId) {
+      currentFiles = currentFiles.filter(f => f.id !== fileId);
+      renderFilesList();
+    }
+
+    // Setup drag and drop
+    function setupDragAndDrop() {
+      const uploadZone = document.getElementById('uploadZone');
+      
+      ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        uploadZone.addEventListener(eventName, preventDefaults, false);
+      });
+
+      function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+
+      ['dragenter', 'dragover'].forEach(eventName => {
+        uploadZone.addEventListener(eventName, () => uploadZone.classList.add('dragover'), false);
+      });
+
+      ['dragleave', 'drop'].forEach(eventName => {
+        uploadZone.addEventListener(eventName, () => uploadZone.classList.remove('dragover'), false);
+      });
+
+      uploadZone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer.files;
+        handleFiles(files);
+      }, false);
+    }
+
+    // Search projects
+    function searchProjects() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      if (!query) {
+        renderProjects();
+        return;
+      }
+
+      const filtered = projects.filter(p => 
+        p.name.toLowerCase().includes(query) ||
+        (p.description && p.description.toLowerCase().includes(query))
+      );
+
+      renderProjects(filtered);
+    }
+
+    // Sort projects
+    function sortProjects() {
+      projects.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+      renderProjects();
+    }
+
+    // Utility functions
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function formatDate(dateString) {
+      const date = new Date(dateString);
+      const now = new Date();
+      const diffTime = Math.abs(now - date);
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      if (diffDays === 0) return "Aujourd'hui";
+      if (diffDays === 1) return "Hier";
+      if (diffDays < 7) return `Il y a ${diffDays} jours`;
+      
+      return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+    }
+
+    function formatFileSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+
+    function getFileIcon(mimeType) {
+      if (mimeType.includes('pdf')) return 'file-text';
+      if (mimeType.includes('word')) return 'file-text';
+      if (mimeType.includes('image')) return 'image';
+      return 'file';
+    }
+
+    function getScoreClass(score) {
+      if (score >= 70) return 'green';
+      if (score >= 45) return 'orange';
+      return 'red';
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const icons = { success: 'check-circle', error: 'x-circle', warning: 'alert-triangle' };
+      
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `
+        <i data-lucide="${icons[type]}"></i>
+        <span>${escapeHtml(message)}</span>
+      `;
+      
+      container.appendChild(toast);
+      lucide.createIcons();
+      
+      setTimeout(() => toast.remove(), 3000);
+    }
+  </script>
+</body>
+</html>

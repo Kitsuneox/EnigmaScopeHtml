@@ -1,0 +1,237 @@
+{
+  "enigmas": {
+    "530": {
+      "id": "530",
+      "title": "B à Bourges",
+      "hunt": "La Chouette d'Or",
+      "type": "lieu",
+      "difficulty": 2,
+      "order": 1,
+      
+      "text": {
+        "excerpt": "Par la boussole et le pied, cherche la spirale à quatre centres...",
+        "themes": ["orientation", "géométrie", "centre", "ville"],
+        "tone": "directif"
+      },
+      
+      "visual": {
+        "mainElements": ["boussole", "flèche", "coq", "lumière", "vitrail"],
+        "colors": ["or", "bleu", "rouge"],
+        "symbols": ["cathédrale", "centre", "croix"],
+        "description": "Une boussole dorée avec un coq, baignée de lumière comme un vitrail"
+      },
+      
+      "expected": {
+        "type": "ville",
+        "constraints": ["point de départ", "centre géographique", "cathédrale"],
+        "keywords": ["bourges", "cathédrale", "coeur", "centre", "france", "jacques"],
+        "mustHave": ["bourges"],
+        "shouldHave": ["cathédrale", "jacques coeur", "centre"]
+      },
+      
+      "scoring": {
+        "textWeight": 0.35,
+        "visualWeight": 0.25,
+        "structureWeight": 0.25,
+        "factsWeight": 0.15
+      },
+      
+      "guidance": {
+        "placeholder": "Exemple de raisonnement :\n\n1. Analyse du texte : 'la spirale à quatre centres' évoque...\n2. Éléments visuels : La boussole et le coq suggèrent...\n3. Ma conclusion : Le lieu recherché est... parce que...",
+        
+        "hints": {
+          "text": "Concentrez-vous sur les termes géométriques et les références au centre",
+          "visual": "Le coq est un symbole fort en France. Que représente-t-il ici ?",
+          "structure": "L'énigme demande explicitement un lieu précis, une ville",
+          "facts": "Vérifiez la géographie : où se trouve le centre géométrique de la France ?"
+        },
+        
+        "mentorAdvice": {
+          "weak": "Un bon point de départ : essayez de relier chaque symbole de l'illustration à un élément du texte",
+          "medium": "Vous êtes sur une piste intéressante. Approfondissez le lien entre géométrie et géographie",
+          "strong": "Excellent raisonnement ! Pour aller plus loin, reliez cette énigme aux suivantes"
+        }
+      },
+      
+      "feedback": {
+        "strengths": {
+          "textHigh": "Excellente compréhension des métaphores géométriques du texte",
+          "visualHigh": "Parfaite exploitation du symbolisme de la boussole et du coq",
+          "structureHigh": "La réponse proposée correspond exactement au type attendu (ville)",
+          "factsHigh": "Les distances et coordonnées mentionnées sont cohérentes"
+        },
+        
+        "weaknesses": {
+          "textLow": "Le texte fait référence à des éléments géométriques précis qui ne sont pas exploités",
+          "visualLow": "Les symboles de l'illustration (coq, boussole, lumière) sont peu analysés",
+          "structureLow": "L'énigme demande un lieu précis, pas une direction ou un concept",
+          "factsLow": "Attention : les mesures géographiques évoquées semblent incohérentes"
+        },
+        
+        "suggestions": {
+          "text": "Relisez le texte en vous concentrant sur : 'spirale', 'quatre centres', et 'boussole'. Que signifient ces termes ensemble ?",
+          "visual": "Examinez attentivement les couleurs de l'illustration. Le bleu-blanc-rouge a-t-il une signification ?",
+          "structure": "Cette énigme établit le point de départ de toute la chasse. Quel lieu français pourrait jouer ce rôle ?",
+          "facts": "Vérifiez sur une carte : y a-t-il une ville au centre géométrique de la France métropolitaine ?"
+        }
+      },
+      
+      "nextSteps": [
+        "Une fois Bourges identifié, l'énigme 780 vous indiquera la direction à prendre",
+        "Le chiffre 530 lui-même peut contenir un indice pour la suite"
+      ]
+    },
+    
+    "780": {
+      "id": "780",
+      "title": "Lumière Céleste",
+      "hunt": "La Chouette d'Or",
+      "type": "direction",
+      "difficulty": 3,
+      "order": 2,
+      
+      "text": {
+        "excerpt": "Quand la lumière céleste perce la nuit, trouve le Nord...",
+        "themes": ["astronomie", "orientation", "nuit", "étoile"],
+        "tone": "poétique"
+      },
+      
+      "visual": {
+        "mainElements": ["étoile", "rayon lumineux", "nuit", "constellation"],
+        "colors": ["noir", "or", "bleu nuit"],
+        "symbols": ["étoile polaire", "navigation", "ciel"],
+        "description": "Une étoile brillante dans la nuit, guidant comme un phare"
+      },
+      
+      "expected": {
+        "type": "direction",
+        "constraints": ["orientation cardinale", "repère astronomique"],
+        "keywords": ["nord", "étoile", "polaire", "lumière", "ciel", "nuit"],
+        "mustHave": ["nord"],
+        "shouldHave": ["étoile", "polaire", "orientation"]
+      },
+      
+      "scoring": {
+        "textWeight": 0.30,
+        "visualWeight": 0.30,
+        "structureWeight": 0.25,
+        "factsWeight": 0.15
+      },
+      
+      "guidance": {
+        "placeholder": "Exemple de raisonnement :\n\n1. 'La lumière céleste' fait référence à...\n2. Dans l'illustration, l'étoile visible est...\n3. Cette étoile indique la direction... parce que...",
+        
+        "hints": {
+          "text": "Quelle est l'étoile la plus importante pour l'orientation nocturne ?",
+          "visual": "Comptez les branches de l'étoile. Ce nombre a-t-il une signification ?",
+          "structure": "Cette énigme donne une direction depuis Bourges. Laquelle ?",
+          "facts": "L'étoile polaire indique toujours le même point cardinal"
+        },
+        
+        "mentorAdvice": {
+          "weak": "Pensez navigation : comment les marins s'orientaient-ils la nuit avant le GPS ?",
+          "medium": "Vous avez identifié l'importance de l'étoile. Reliez-la maintenant à votre point de départ",
+          "strong": "Parfait ! Vous avez la direction. Prochaine étape : quelle distance parcourir dans cette direction ?"
+        }
+      },
+      
+      "feedback": {
+        "strengths": {
+          "textHigh": "Excellente interprétation de la métaphore 'lumière céleste = étoile polaire'",
+          "visualHigh": "Bonne identification de la symbolique de l'étoile dans l'illustration",
+          "structureHigh": "Vous avez compris qu'il s'agit d'une direction, pas d'un lieu",
+          "factsHigh": "Les références astronomiques sont exactes"
+        },
+        
+        "weaknesses": {
+          "textLow": "Le texte fait référence à des éléments astronomiques précis qui ne sont pas exploités",
+          "visualLow": "L'illustration contient des indices sur quelle étoile précisément",
+          "structureLow": "L'énigme attend une direction cardinale claire, pas un concept vague",
+          "factsLow": "Vérifiez : l'étoile polaire est-elle visible depuis Bourges ?"
+        },
+        
+        "suggestions": {
+          "text": "Le texte insiste sur 'percer la nuit'. Quelle étoile reste visible toute la nuit ?",
+          "visual": "L'illustration montre des rayons. Comptez-les, ils peuvent indiquer un angle",
+          "structure": "Vous cherchez une des quatre directions cardinales. Laquelle et pourquoi ?",
+          "facts": "Documentez-vous sur l'étoile polaire : sa position, son utilisation en navigation"
+        }
+      },
+      
+      "nextSteps": [
+        "Maintenant que vous avez la direction, l'énigme 470 vous dira où tourner",
+        "La distance à parcourir dans cette direction sera révélée plus tard"
+      ]
+    }
+  },
+  
+  "scoringRules": {
+    "globalThresholds": {
+      "excellent": 80,
+      "good": 65,
+      "medium": 45,
+      "weak": 30
+    },
+    
+    "labels": {
+      "excellent": {
+        "text": "Logique exceptionnelle",
+        "badge": "green",
+        "icon": "award",
+        "emotion": "Brillant ! Votre raisonnement est remarquablement construit."
+      },
+      "good": {
+        "text": "Logique forte",
+        "badge": "green",
+        "icon": "check-circle",
+        "emotion": "Très bien ! Votre approche est solide et cohérente."
+      },
+      "medium": {
+        "text": "Logique partielle",
+        "badge": "orange",
+        "icon": "alert-circle",
+        "emotion": "Intéressant ! Votre raisonnement a du potentiel mais peut être affiné."
+      },
+      "weak": {
+        "text": "Logique fragile",
+        "badge": "red",
+        "icon": "x-circle",
+        "emotion": "Pas de panique ! Reprenez les bases et construisez progressivement."
+      }
+    }
+  },
+  
+  "uiTexts": {
+    "emptyState": "Sélectionnez une énigme et rédigez votre analyse pour découvrir la force de votre raisonnement.",
+    
+    "analysisSteps": {
+      "analyzing": [
+        "Lecture de votre raisonnement...",
+        "Analyse de la cohérence textuelle...",
+        "Étude des références visuelles...",
+        "Vérification de la structure logique...",
+        "Évaluation des données factuelles...",
+        "Synthèse des résultats..."
+      ]
+    },
+    
+    "criteriaExplanations": {
+      "text": {
+        "short": "Respect du texte",
+        "long": "Mesure à quel point votre interprétation respecte les idées, métaphores et contraintes du texte original de l'énigme."
+      },
+      "visual": {
+        "short": "Exploitation visuelle",
+        "long": "Évalue votre utilisation des symboles, couleurs et éléments de l'illustration dans votre raisonnement."
+      },
+      "structure": {
+        "short": "Solidité logique",
+        "long": "Analyse la cohérence de votre argumentation et si votre réponse correspond au type attendu (lieu, direction, mesure...)."
+      },
+      "facts": {
+        "short": "Exactitude factuelle",
+        "long": "Vérifie la précision des éléments vérifiables : distances, coordonnées, dates, directions cardinales..."
+      }
+    }
+  }
+}

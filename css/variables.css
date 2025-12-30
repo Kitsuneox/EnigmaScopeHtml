@@ -1,0 +1,37 @@
+/* Variables CSS - EnigmaScope */
+:root {
+  /* Couleurs */
+  --p50: #fefdfb;
+  --p100: #fdf8f0;
+  --p200: #f7eed8;
+  --p300: #efe0bb;
+  --p400: #e4cea0;
+  --p500: #d4b896;
+  --ink: #2c1810;
+  --ink2: #4a3728;
+  --ink3: #6b5344;
+  --ink4: #8b7355;
+  --gold: #b8860b;
+  --gold2: #d4a84b;
+  --emerald: #065f46;
+  --amber: #b45309;
+  --rose: #9f1239;
+  --sapphire: #1e40af;
+  --green: #059669;
+  --orange: #d97706;
+  --red: #dc2626;
+  
+  /* Ombres */
+  --shadow: 0 4px 6px -1px rgba(44, 24, 16, 0.07);
+  --shadow-lg: 0 10px 15px -3px rgba(44, 24, 16, 0.08);
+  
+  /* Typographie */
+  --font-d: 'Cormorant Garamond', Georgia, serif;
+  --font-b: 'Source Sans 3', system-ui, sans-serif;
+  --font-m: 'JetBrains Mono', monospace;
+  
+  /* Bordures */
+  --r: 0.75rem;
+  --r-lg: 1rem;
+  --r-xl: 1.5rem;
+}

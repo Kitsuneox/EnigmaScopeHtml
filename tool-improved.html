@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EnigmaScope - Outil d'Analyse IA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --p50: #fefdfb; --p100: #fdf8f0; --p200: #f7eed8; --p300: #efe0bb;
+      --p400: #e4cea0; --p500: #d4b896; --ink: #2c1810; --ink2: #4a3728;
+      --ink3: #6b5344; --ink4: #8b7355; --gold: #b8860b; --gold2: #d4a84b;
+      --emerald: #065f46; --amber: #b45309; --rose: #9f1239; --sapphire: #1e40af;
+      --green: #059669; --orange: #d97706; --red: #dc2626;
+      --shadow: 0 4px 6px -1px rgba(44, 24, 16, 0.07);
+      --shadow-lg: 0 10px 15px -3px rgba(44, 24, 16, 0.08);
+      --font-d: 'Cormorant Garamond', Georgia, serif;
+      --font-b: 'Source Sans 3', system-ui, sans-serif;
+      --r: 0.5rem; --r-lg: 0.75rem; --r-xl: 1rem;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: var(--font-b); font-size: 16px; line-height: 1.6; color: var(--ink); background: linear-gradient(180deg, var(--p100), var(--p200)); min-height: 100vh; }
+
+    /* Header */
+    .header { position: sticky; top: 0; z-index: 100; background: rgba(253, 248, 240, 0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--p300); }
+    .header-i { max-width: 1200px; margin: 0 auto; padding: 0 1.25rem; display: flex; align-items: center; justify-content: space-between; height: 56px; }
+    .logo { display: flex; align-items: center; gap: 0.4rem; cursor: pointer; text-decoration: none; }
+    .logo-i { width: 36px; height: 36px; background: linear-gradient(135deg, var(--gold), var(--ink)); border-radius: var(--r); display: flex; align-items: center; justify-content: center; }
+    .logo-i svg { width: 20px; height: 20px; color: var(--p100); }
+    .logo-t { font-family: var(--font-d); font-size: 1.25rem; font-weight: 600; color: var(--ink); }
+    .back-btn { display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; font-size: 0.85rem; color: var(--ink3); background: var(--p200); border: 1px solid var(--p300); border-radius: var(--r); cursor: pointer; transition: all 0.15s; text-decoration: none; }
+    .back-btn:hover { background: var(--p300); color: var(--ink); }
+    .back-btn i { width: 16px; height: 16px; }
+
+    /* Container */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem; }
+
+    /* Page Header */
+    .page-header { padding: 2rem 0 1.5rem; border-bottom: 1px solid var(--p300); margin-bottom: 2rem; }
+    .page-title { display: flex; align-items: center; gap: 0.6rem; font-family: var(--font-d); font-size: 1.75rem; font-weight: 600; color: var(--ink); margin-bottom: 0.5rem; }
+    .page-title i { width: 32px; height: 32px; color: var(--gold); }
+    .page-desc { font-size: 1rem; color: var(--ink3); max-width: 700px; }
+    .premium-badge { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.6rem; background: linear-gradient(135deg, rgba(184, 134, 11, 0.15), rgba(184, 134, 11, 0.05)); border: 1px solid rgba(184, 134, 11, 0.3); border-radius: 50px; font-size: 0.7rem; font-weight: 600; color: var(--gold); margin-left: 0.75rem; }
+    .premium-badge i { width: 12px; height: 12px; }
+
+    /* Layout */
+    .tool-layout { display: grid; gap: 2rem; padding-bottom: 3rem; }
+    @media (min-width: 900px) { .tool-layout { grid-template-columns: 1fr 340px; } }
+
+    /* Cards */
+    .card { background: var(--p50); border: 1px solid var(--p300); border-radius: var(--r-xl); overflow: hidden; }
+    .card-header { display: flex; align-items: center; gap: 0.5rem; padding: 1rem 1.25rem; background: var(--p100); border-bottom: 1px solid var(--p200); }
+    .card-header i { width: 18px; height: 18px; color: var(--ink3); }
+    .card-header h3 { font-family: var(--font-d); font-size: 1rem; font-weight: 600; color: var(--ink); }
+    .card-body { padding: 1.25rem; }
+
+    /* Step indicator */
+    .steps { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+    .step { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: var(--p100); border: 1px solid var(--p300); border-radius: 50px; font-size: 0.8rem; color: var(--ink3); transition: all 0.2s; }
+    .step.active { background: linear-gradient(135deg, var(--gold), var(--gold2)); border-color: var(--gold); color: #fff; }
+    .step.done { background: var(--green); border-color: var(--green); color: #fff; }
+    .step-num { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.2); border-radius: 50%; font-size: 0.7rem; font-weight: 600; }
+    .step.active .step-num, .step.done .step-num { background: rgba(255,255,255,0.3); }
+
+    /* Form */
+    .form-group { margin-bottom: 1.25rem; }
+    .form-label { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--ink2); }
+    .form-label i { width: 16px; height: 16px; opacity: 0.7; }
+    .form-hint { font-size: 0.75rem; color: var(--ink4); margin-top: 0.4rem; }
+
+    .select-wrapper { position: relative; }
+    .select-wrapper i { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--ink4); pointer-events: none; }
+    select { width: 100%; padding: 0.75rem 2.5rem 0.75rem 1rem; font-family: var(--font-b); font-size: 0.95rem; color: var(--ink); background: var(--p100); border: 1px solid var(--p300); border-radius: var(--r); cursor: pointer; appearance: none; transition: all 0.15s; }
+    select:hover { border-color: var(--p400); }
+    select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.1); }
+
+    /* 🆕 AMÉLIORATION 1: Textarea avec guide enrichi */
+    .textarea-wrapper { position: relative; }
+    textarea { width: 100%; min-height: 280px; padding: 1rem; font-family: var(--font-b); font-size: 0.95rem; line-height: 1.7; color: var(--ink); background: var(--p100); border: 1px solid var(--p300); border-radius: var(--r); resize: vertical; transition: all 0.15s; }
+    textarea:hover { border-color: var(--p400); }
+    textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.1); }
+    textarea::placeholder { color: var(--ink4); line-height: 1.6; }
+    
+    .textarea-example { 
+      display: none;
+      margin-top: 0.75rem; 
+      padding: 0.75rem 1rem; 
+      background: linear-gradient(135deg, rgba(184, 134, 11, 0.05), rgba(184, 134, 11, 0.02)); 
+      border: 1px dashed rgba(184, 134, 11, 0.3); 
+      border-radius: var(--r); 
+    }
+    .textarea-example.show { display: block; animation: fadeIn 0.3s ease; }
+    .textarea-example-header { 
+      display: flex; 
+      align-items: center; 
+      gap: 0.4rem; 
+      font-size: 0.8rem; 
+      font-weight: 600; 
+      color: var(--gold); 
+      margin-bottom: 0.5rem; 
+    }
+    .textarea-example-header i { width: 14px; height: 14px; }
+    .textarea-example-text { 
+      font-size: 0.8rem; 
+      color: var(--ink3); 
+      line-height: 1.6; 
+      font-style: italic; 
+    }
+
+    .textarea-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem; }
+    .char-count { font-size: 0.75rem; color: var(--ink4); }
+    .char-count.warning { color: var(--orange); }
+    .char-count.good { color: var(--green); font-weight: 600; }
+
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.75rem 1.5rem; font-family: var(--font-b); font-size: 0.9rem; font-weight: 500; border: none; border-radius: var(--r); cursor: pointer; transition: all 0.15s; }
+    .btn i { width: 18px; height: 18px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, var(--gold), var(--gold2)); color: #fff; box-shadow: var(--shadow); }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+    .btn-secondary { background: var(--p200); color: var(--ink2); border: 1px solid var(--p400); }
+    .btn-secondary:hover:not(:disabled) { background: var(--p300); }
+    .btn-lg { padding: 1rem 2rem; font-size: 1rem; border-radius: var(--r-lg); }
+
+    .action-bar { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--p200); }
+
+    /* 🆕 AMÉLIORATION 3: Enigma Preview avec mini-illustration */
+    .enigma-preview { display: none; margin-top: 1rem; padding: 1.25rem; background: linear-gradient(135deg, var(--p100), var(--p200)); border: 1px solid var(--p300); border-radius: var(--r-lg); }
+    .enigma-preview.show { display: flex; gap: 1.25rem; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .enigma-visual { 
+      width: 100px; 
+      height: 100px; 
+      flex-shrink: 0; 
+      background: linear-gradient(135deg, rgba(184, 134, 11, 0.15), rgba(184, 134, 11, 0.05)); 
+      border: 2px solid rgba(184, 134, 11, 0.3); 
+      border-radius: var(--r-lg); 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      position: relative; 
+      overflow: hidden;
+    }
+    .enigma-visual::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.2), transparent 50%);
+    }
+    .enigma-visual svg { width: 50px; height: 50px; color: var(--gold); filter: drop-shadow(0 2px 8px rgba(184, 134, 11, 0.3)); }
+    
+    .enigma-info { flex: 1; min-width: 0; }
+    .enigma-title { font-family: var(--font-d); font-size: 1.1rem; font-weight: 600; color: var(--ink); margin-bottom: 0.4rem; }
+    .enigma-meta { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.75rem; color: var(--ink3); margin-bottom: 0.5rem; }
+    .enigma-meta span { display: flex; align-items: center; gap: 0.3rem; }
+    .enigma-meta i { width: 13px; height: 13px; }
+    .enigma-visual-hints {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.5rem;
+    }
+    .visual-hint-tag {
+      padding: 0.2rem 0.5rem;
+      background: rgba(184, 134, 11, 0.1);
+      border: 1px solid rgba(184, 134, 11, 0.2);
+      border-radius: 50px;
+      font-size: 0.7rem;
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    /* Sidebar */
+    .sidebar { display: flex; flex-direction: column; gap: 1.25rem; }
+
+    /* Info Box */
+    .info-box { padding: 1rem; background: linear-gradient(135deg, rgba(184, 134, 11, 0.08), rgba(184, 134, 11, 0.02)); border: 1px solid rgba(184, 134, 11, 0.2); border-radius: var(--r-lg); }
+    .info-box-title { display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--gold); margin-bottom: 0.5rem; }
+    .info-box-title i { width: 16px; height: 16px; }
+    .info-box p { font-size: 0.8rem; color: var(--ink3); line-height: 1.6; }
+
+    /* Criteria List */
+    .criteria-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .criteria-item { display: flex; gap: 0.75rem; padding: 0.75rem; background: var(--p100); border-radius: var(--r); cursor: help; transition: all 0.2s; }
+    .criteria-item:hover { background: var(--p200); transform: translateX(3px); }
+    .criteria-icon { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: var(--p200); border-radius: var(--r); flex-shrink: 0; }
+    .criteria-icon i { width: 16px; height: 16px; }
+    .criteria-icon.text { color: var(--sapphire); }
+    .criteria-icon.visual { color: var(--amber); }
+    .criteria-icon.structure { color: var(--emerald); }
+    .criteria-icon.facts { color: var(--rose); }
+    .criteria-content h4 { font-size: 0.85rem; font-weight: 600; color: var(--ink); margin-bottom: 0.15rem; }
+    .criteria-content p { font-size: 0.75rem; color: var(--ink3); line-height: 1.5; }
+
+    /* Results Section */
+    .results-section { display: none; margin-top: 2rem; }
+    .results-section.show { display: block; animation: slideUp 0.5s ease; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* 🆕 AMÉLIORATION 4: Score Display avec ancrage émotionnel */
+    .score-display { text-align: center; padding: 2rem; background: linear-gradient(to bottom, var(--p100), var(--p50)); border-radius: var(--r-xl); margin-bottom: 1.5rem; position: relative; overflow: hidden; }
+    .score-display::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at center, rgba(184, 134, 11, 0.05) 0%, transparent 50%);
+      animation: rotate 20s linear infinite;
+    }
+    @keyframes rotate { to { transform: rotate(360deg); } }
+    
+    .score-circle { position: relative; width: 140px; height: 140px; margin: 0 auto 1rem; z-index: 1; }
+    .score-ring { width: 100%; height: 100%; border-radius: 50%; background: conic-gradient(var(--score-color, var(--gold)) calc(var(--score, 0) * 3.6deg), var(--p300) 0); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); }
+    .score-ring::before { content: ''; position: absolute; inset: 12px; background: var(--p50); border-radius: 50%; }
+    .score-value { position: relative; z-index: 1; font-family: var(--font-d); font-size: 2.5rem; font-weight: 700; color: var(--ink); }
+    
+    .score-emotion {
+      position: relative;
+      z-index: 1;
+      font-family: var(--font-d);
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: var(--ink2);
+      margin-bottom: 0.75rem;
+      line-height: 1.4;
+    }
+    
+    .score-label { position: relative; z-index: 1; font-size: 0.85rem; font-weight: 500; color: var(--ink3); margin-bottom: 0.75rem; }
+    .score-badge { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 1rem; border-radius: 50px; font-size: 0.85rem; font-weight: 600; }
+    .score-badge.green { background: #d1fae5; color: #065f46; }
+    .score-badge.orange { background: #fef3c7; color: #92400e; }
+    .score-badge.red { background: #fee2e2; color: #991b1b; }
+
+    /* Analysis Grid */
+    .analysis-grid { display: grid; gap: 1rem; margin-bottom: 1.5rem; }
+    @media (min-width: 600px) { .analysis-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .analysis-card { padding: 1rem; background: var(--p50); border: 1px solid var(--p300); border-radius: var(--r-lg); transition: all 0.2s; }
+    .analysis-card:hover { border-color: var(--p400); transform: translateY(-2px); box-shadow: var(--shadow); }
+    .analysis-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+    .analysis-card-title { display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--ink); }
+    .analysis-card-title i { width: 16px; height: 16px; }
+    .analysis-score { font-size: 0.9rem; font-weight: 700; }
+    .analysis-score.high { color: var(--green); }
+    .analysis-score.medium { color: var(--orange); }
+    .analysis-score.low { color: var(--red); }
+    .analysis-bar { height: 6px; background: var(--p200); border-radius: 3px; overflow: hidden; margin-bottom: 0.5rem; }
+    .analysis-bar-fill { height: 100%; border-radius: 3px; transition: width 0.8s ease; }
+    .analysis-bar-fill.high { background: linear-gradient(90deg, var(--green), var(--emerald)); }
+    .analysis-bar-fill.medium { background: linear-gradient(90deg, var(--orange), var(--amber)); }
+    .analysis-bar-fill.low { background: linear-gradient(90deg, var(--red), var(--rose)); }
+    .analysis-text { font-size: 0.8rem; color: var(--ink3); line-height: 1.5; }
+
+    /* 🆕 AMÉLIORATION 2: Feedback Section en mode mentor */
+    .feedback-section { padding: 1.5rem; background: var(--p50); border: 1px solid var(--p300); border-radius: var(--r-xl); }
+    .feedback-title { font-family: var(--font-d); font-size: 1.1rem; font-weight: 600; color: var(--ink); margin-bottom: 1rem; }
+    .feedback-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .feedback-item { display: flex; gap: 0.75rem; padding: 0.75rem; border-radius: var(--r); transition: all 0.2s; }
+    .feedback-item:hover { transform: translateX(3px); }
+    .feedback-item.strength { background: #f0fdf4; }
+    .feedback-item.weakness { background: #fef3c7; }
+    .feedback-item.suggestion { background: #eff6ff; }
+    .feedback-item.mentor { background: linear-gradient(135deg, rgba(184, 134, 11, 0.08), rgba(184, 134, 11, 0.02)); border: 1px dashed rgba(184, 134, 11, 0.3); }
+    .feedback-icon { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 50%; flex-shrink: 0; }
+    .feedback-item.strength .feedback-icon { background: #d1fae5; color: var(--green); }
+    .feedback-item.weakness .feedback-icon { background: #fde68a; color: var(--orange); }
+    .feedback-item.suggestion .feedback-icon { background: #dbeafe; color: var(--sapphire); }
+    .feedback-item.mentor .feedback-icon { background: rgba(184, 134, 11, 0.2); color: var(--gold); }
+    .feedback-icon i { width: 14px; height: 14px; }
+    .feedback-content { flex: 1; }
+    .feedback-label { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.2rem; }
+    .feedback-item.strength .feedback-label { color: #065f46; }
+    .feedback-item.weakness .feedback-label { color: #92400e; }
+    .feedback-item.suggestion .feedback-label { color: #1e40af; }
+    .feedback-item.mentor .feedback-label { color: var(--gold); }
+    .feedback-text { font-size: 0.85rem; color: var(--ink2); line-height: 1.5; }
+    .feedback-text strong { color: var(--ink); font-weight: 600; }
+
+    /* Loading */
+    .loading-overlay { display: none; position: fixed; inset: 0; background: rgba(44, 24, 16, 0.7); backdrop-filter: blur(4px); z-index: 1000; align-items: center; justify-content: center; }
+    .loading-overlay.show { display: flex; }
+    .loading-content { text-align: center; color: var(--p100); }
+    .loading-spinner { width: 60px; height: 60px; border: 3px solid rgba(255,255,255,0.2); border-top-color: var(--gold); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1rem; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { font-family: var(--font-d); font-size: 1.1rem; }
+
+    /* Toast */
+    .toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 10000; }
+    .toast { display: flex; align-items: center; gap: 0.6rem; padding: 0.75rem 1rem; background: var(--p50); border: 1px solid var(--p300); border-radius: var(--r-lg); box-shadow: var(--shadow-lg); animation: slideIn 0.3s ease; }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .toast.warning { border-color: var(--orange); }
+    .toast i { width: 18px; height: 18px; }
+    .toast.warning i { color: var(--orange); }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .enigma-preview.show { flex-direction: column; }
+      .enigma-visual { width: 80px; height: 80px; margin: 0 auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-content">
+      <div class="loading-spinner"></div>
+      <div class="loading-text" id="loadingText">Analyse en cours...</div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-i">
+      <a href="index.html" class="logo">
+        <div class="logo-i">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/>
+          </svg>
+        </div>
+        <span class="logo-t">EnigmaScope</span>
+      </a>
+      <a href="index.html" class="back-btn">
+        <i data-lucide="arrow-left"></i>
+        Retour
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Project Context Bar -->
+    <div id="projectContextBar" style="display:none;margin:1.5rem 0;padding:1rem 1.25rem;background:linear-gradient(135deg,var(--p100),var(--p200));border:1px solid var(--p300);border-radius:var(--r-xl)">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+        <div style="display:flex;align-items:center;gap:1rem">
+          <div style="width:48px;height:48px;background:linear-gradient(135deg,var(--gold),var(--ink));border-radius:var(--r-lg);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <i data-lucide="folder-open" style="width:24px;height:24px;color:var(--p100)"></i>
+          </div>
+          <div>
+            <div style="font-family:var(--font-d);font-size:1.1rem;font-weight:600;color:var(--ink);margin-bottom:0.25rem" id="projectContextName">Projet</div>
+            <div style="display:flex;align-items:center;gap:1rem;font-size:0.75rem;color:var(--ink3)">
+              <span id="projectContextEnigmas"></span>
+              <span id="projectContextDocs"></span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:0.5rem">
+          <button class="btn btn-secondary" onclick="viewProjectDocuments()" id="viewDocsBtn" style="display:none">
+            <i data-lucide="paperclip"></i>
+            Voir les documents
+          </button>
+          <button class="btn btn-secondary" onclick="window.location.href='projects.html'">
+            <i data-lucide="folder"></i>
+            Changer de projet
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <h1 class="page-title">
+        <i data-lucide="brain"></i>
+        Outil d'Analyse
+        <span class="premium-badge"><i data-lucide="crown"></i> Premium</span>
+      </h1>
+      <p class="page-desc">
+        Rédigez votre raisonnement librement et obtenez une évaluation argumentée de la solidité logique de votre piste.
+      </p>
+    </div>
+
+    <!-- Steps -->
+    <div class="steps">
+      <div class="step active" id="step1">
+        <span class="step-num">1</span>
+        Choisir l'énigme
+      </div>
+      <div class="step" id="step2">
+        <span class="step-num">2</span>
+        Rédiger
+      </div>
+      <div class="step" id="step3">
+        <span class="step-num">3</span>
+        Analyser
+      </div>
+    </div>
+
+    <!-- Main Layout -->
+    <div class="tool-layout">
+      <!-- Main Content -->
+      <div class="main-content">
+        <div class="card">
+          <div class="card-header">
+            <i data-lucide="edit-3"></i>
+            <h3>Votre Analyse</h3>
+          </div>
+          <div class="card-body">
+            <!-- Enigma Selection -->
+            <div class="form-group">
+              <label class="form-label">
+                <i data-lucide="compass"></i>
+                Sélectionnez une énigme
+              </label>
+              <div class="select-wrapper">
+                <select id="enigmaSelect" onchange="onEnigmaChange()">
+                  <option value="">-- Choisir une énigme --</option>
+                  <optgroup label="La Chouette d'Or">
+                    <option value="530">530 - B à Bourges</option>
+                    <option value="780">780 - Lumière Céleste</option>
+                  </optgroup>
+                </select>
+                <i data-lucide="chevron-down"></i>
+              </div>
+              
+              <!-- Enigma Preview with visual -->
+              <div class="enigma-preview" id="enigmaPreview">
+                <div class="enigma-visual" id="enigmaVisual">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="12" r="8"/>
+                    <path d="M12 8v8M8 12h8"/>
+                  </svg>
+                </div>
+                <div class="enigma-info">
+                  <div class="enigma-title" id="enigmaTitle">530 - B à Bourges</div>
+                  <div class="enigma-meta">
+                    <span><i data-lucide="target"></i> <span id="enigmaType">Lieu</span></span>
+                    <span><i data-lucide="star"></i> Difficulté <span id="enigmaDifficulty">2</span>/5</span>
+                  </div>
+                  <div class="enigma-visual-hints" id="enigmaVisualHints">
+                    <!-- Filled by JS -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Reasoning Input -->
+            <div class="form-group">
+              <label class="form-label">
+                <i data-lucide="pen-tool"></i>
+                Votre raisonnement
+              </label>
+              <div class="textarea-wrapper">
+                <textarea 
+                  id="reasoningInput" 
+                  placeholder="Cliquez ici pour commencer à rédiger votre analyse..."
+                  oninput="onReasoningInput()"
+                  onfocus="showExample()"
+                ></textarea>
+                
+                <!-- Guide d'exemple -->
+                <div class="textarea-example" id="textareaExample">
+                  <div class="textarea-example-header">
+                    <i data-lucide="lightbulb"></i>
+                    Exemple de structure efficace
+                  </div>
+                  <div class="textarea-example-text" id="exampleText">
+                    Sélectionnez une énigme pour voir un exemple de raisonnement...
+                  </div>
+                </div>
+              </div>
+              
+              <div class="textarea-footer">
+                <span class="char-count" id="charCount">0 caractères</span>
+                <span class="form-hint">Minimum 100 caractères pour une analyse pertinente</span>
+              </div>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="action-bar">
+              <button class="btn btn-primary btn-lg" id="analyzeBtn" onclick="analyze()" disabled>
+                <i data-lucide="sparkles"></i>
+                Lancer l'analyse
+              </button>
+              <button class="btn btn-secondary" onclick="clearForm()">
+                <i data-lucide="eraser"></i>
+                Effacer
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section" id="resultsSection">
+          <div class="card">
+            <div class="card-header">
+              <i data-lucide="bar-chart-2"></i>
+              <h3>Résultats de l'analyse</h3>
+            </div>
+            <div class="card-body">
+              <!-- Score Display with emotion -->
+              <div class="score-display">
+                <div class="score-circle">
+                  <div class="score-ring" id="scoreRing" style="--score: 0; --score-color: var(--gold);">
+                    <span class="score-value" id="scoreValue">--</span>
+                  </div>
+                </div>
+                <div class="score-emotion" id="scoreEmotion">
+                  <!-- Filled by JS -->
+                </div>
+                <div class="score-label">Score de plausibilité globale</div>
+                <div class="score-badge green" id="scoreBadge">
+                  <i data-lucide="check-circle"></i>
+                  <span id="scoreBadgeText">Logique forte</span>
+                </div>
+              </div>
+
+              <!-- Analysis Grid -->
+              <div class="analysis-grid" id="analysisGrid">
+                <!-- Filled by JS -->
+              </div>
+
+              <!-- Feedback Section -->
+              <div class="feedback-section">
+                <h3 class="feedback-title">Retours détaillés</h3>
+                <div class="feedback-list" id="feedbackList">
+                  <!-- Filled by JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <!-- Info Box -->
+        <div class="info-box">
+          <div class="info-box-title">
+            <i data-lucide="info"></i>
+            Comment ça marche ?
+          </div>
+          <p>
+            EnigmaScope analyse votre raisonnement selon 4 axes indépendants. 
+            L'outil ne vous dit jamais si c'est "la bonne solution", mais évalue 
+            la <strong>cohérence logique</strong> de votre approche.
+          </p>
+        </div>
+
+        <!-- Criteria -->
+        <div class="card">
+          <div class="card-header">
+            <i data-lucide="list-checks"></i>
+            <h3>Critères d'analyse</h3>
+          </div>
+          <div class="card-body">
+            <div class="criteria-list">
+              <div class="criteria-item" title="Mesure à quel point votre interprétation respecte les idées, métaphores et contraintes du texte original">
+                <div class="criteria-icon text">
+                  <i data-lucide="file-text"></i>
+                </div>
+                <div class="criteria-content">
+                  <h4>Cohérence textuelle</h4>
+                  <p>Respect des idées-clés et métaphores du texte</p>
+                </div>
+              </div>
+              <div class="criteria-item" title="Évalue votre utilisation des symboles, couleurs et éléments de l'illustration">
+                <div class="criteria-icon visual">
+                  <i data-lucide="image"></i>
+                </div>
+                <div class="criteria-content">
+                  <h4>Cohérence visuelle</h4>
+                  <p>Exploitation des symboles de l'illustration</p>
+                </div>
+              </div>
+              <div class="criteria-item" title="Analyse la cohérence de votre argumentation et si votre réponse correspond au type attendu">
+                <div class="criteria-icon structure">
+                  <i data-lucide="puzzle"></i>
+                </div>
+                <div class="criteria-content">
+                  <h4>Cohérence structurelle</h4>
+                  <p>Type de réponse et contraintes respectées</p>
+                </div>
+              </div>
+              <div class="criteria-item" title="Vérifie la précision des éléments vérifiables : distances, coordonnées, dates...">
+                <div class="criteria-icon facts">
+                  <i data-lucide="ruler"></i>
+                </div>
+                <div class="criteria-content">
+                  <h4>Cohérence factuelle</h4>
+                  <p>Exactitude des mesures et directions</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tips -->
+        <div class="card">
+          <div class="card-header">
+            <i data-lucide="lightbulb"></i>
+            <h3>Conseils</h3>
+          </div>
+          <div class="card-body">
+            <ul style="font-size: 0.85rem; color: var(--ink3); padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem;">
+              <li>Expliquez votre démarche pas à pas</li>
+              <li>Citez les éléments du texte que vous interprétez</li>
+              <li>Mentionnez les détails visuels utilisés</li>
+              <li>Précisez le type de réponse proposée</li>
+              <li>Justifiez vos choix avec des arguments</li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Modal: Project Documents -->
+  <div class="modal-overlay" id="documentsModal" style="position:fixed;inset:0;z-index:9000;background:rgba(44,24,16,0.6);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:1rem">
+    <div style="background:var(--p50);border:1px solid var(--p300);border-radius:var(--r-xl);width:100%;max-width:700px;max-height:90vh;overflow:hidden;box-shadow:var(--shadow-lg)">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem;border-bottom:1px solid var(--p200)">
+        <h2 style="font-family:var(--font-d);font-size:1.25rem;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:0.5rem">
+          <i data-lucide="paperclip" style="width:24px;height:24px;color:var(--gold)"></i>
+          Documents du projet
+        </h2>
+        <button onclick="closeDocumentsModal()" style="background:none;border:none;cursor:pointer;color:var(--ink3);padding:0.25rem;border-radius:var(--r)">
+          <i data-lucide="x" style="width:20px;height:20px"></i>
+        </button>
+      </div>
+      <div style="padding:1.5rem;max-height:60vh;overflow-y:auto" id="documentsListModal">
+        <!-- Filled by JS -->
+      </div>
+      <div style="padding:1rem 1.5rem;border-top:1px solid var(--p200);background:var(--p100)">
+        <p style="font-size:0.8rem;color:var(--ink3);display:flex;align-items:center;gap:0.5rem">
+          <i data-lucide="info" style="width:14px;height:14px"></i>
+          Ces documents seront utilisés comme contexte lors de l'analyse IA
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>
+    // Load current project from session
+    let currentProject = null;
+    try {
+      const stored = sessionStorage.getItem('current_project');
+      if (stored) {
+        currentProject = JSON.parse(stored);
+        console.log('Projet chargé:', currentProject);
+      }
+    } catch (e) {
+      console.error('Erreur de chargement du projet:', e);
+    }
+
+    // Enigma Database (simplifié - en prod, charger depuis enigmas-data.json)
+    const enigmasData = {
+      '530': {
+        title: '530 - B à Bourges',
+        type: 'Lieu',
+        difficulty: 2,
+        visualIcon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="8"/>
+          <path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>
+          <circle cx="12" cy="12" r="2" fill="currentColor"/>
+        </svg>`,
+        visualHints: ['boussole', 'coq', 'lumière', 'vitrail', 'centre'],
+        keywords: ['bourges', 'cathédrale', 'coeur', 'centre', 'france', 'jacques'],
+        exampleText: `1. Analyse du texte : "La spirale à quatre centres" évoque une structure géométrique complexe. Le terme "centre" apparaît plusieurs fois, suggérant l'importance d'un point central.
+
+2. Éléments visuels : La boussole indique l'orientation, et le coq est un symbole traditionnel de la France. La lumière dorée rappelle les vitraux de cathédrale.
+
+3. Ma conclusion : Le lieu recherché est Bourges car cette ville se situe au centre géométrique de la France et possède une cathédrale célèbre pour ses vitraux et son architecture unique...`,
+        scoringWeights: { text: 0.35, visual: 0.25, structure: 0.25, facts: 0.15 }
+      },
+      '780': {
+        title: '780 - Lumière Céleste',
+        type: 'Direction',
+        difficulty: 3,
+        visualIcon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M12 2l1.5 4.5L18 8l-4.5 1.5L12 14l-1.5-4.5L6 8l4.5-1.5L12 2z"/>
+          <path d="M12 14v8"/>
+          <circle cx="12" cy="22" r="1" fill="currentColor"/>
+        </svg>`,
+        visualHints: ['étoile', 'nord', 'rayon', 'nuit', 'polaire'],
+        keywords: ['nord', 'étoile', 'polaire', 'lumière', 'ciel', 'nuit'],
+        exampleText: `1. "La lumière céleste perce la nuit" : Cette métaphore fait directement référence à l'étoile polaire, seule étoile fixe visible toute la nuit.
+
+2. Symbolisme de l'illustration : L'étoile représentée possède 5 branches et diffuse des rayons. Dans la navigation traditionnelle, c'est le symbole de l'étoile polaire.
+
+3. Direction identifiée : Le Nord, car l'étoile polaire indique toujours cette direction cardinale depuis l'hémisphère nord...`,
+        scoringWeights: { text: 0.30, visual: 0.30, structure: 0.25, facts: 0.15 }
+      }
+    };
+
+    // Scoring rules
+    const scoringLabels = {
+      excellent: { text: "Logique exceptionnelle", badge: "green", icon: "award", emotion: "Brillant ! Votre raisonnement est remarquablement construit." },
+      good: { text: "Logique forte", badge: "green", icon: "check-circle", emotion: "Très bien ! Votre approche est solide et cohérente." },
+      medium: { text: "Logique partielle", badge: "orange", icon: "alert-circle", emotion: "Intéressant ! Votre raisonnement a du potentiel mais peut être affiné." },
+      weak: { text: "Logique fragile", badge: "red", icon: "x-circle", emotion: "Pas de panique ! Reprenez les bases et construisez progressivement." }
+    };
+
+    // State
+    let selectedEnigma = null;
+    let reasoning = '';
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      
+      // Display project context if available
+      if (currentProject) {
+        displayProjectContext();
+      }
+    });
+
+    // Display project context bar
+    function displayProjectContext() {
+      const bar = document.getElementById('projectContextBar');
+      const nameEl = document.getElementById('projectContextName');
+      const enigmasEl = document.getElementById('projectContextEnigmas');
+      const docsEl = document.getElementById('projectContextDocs');
+      const viewDocsBtn = document.getElementById('viewDocsBtn');
+      
+      bar.style.display = 'block';
+      nameEl.textContent = currentProject.name;
+      
+      // Display enigmas
+      if (currentProject.enigmas && currentProject.enigmas.length > 0) {
+        enigmasEl.innerHTML = `<i data-lucide="puzzle" style="width:13px;height:13px"></i> ${currentProject.enigmas.length} énigme${currentProject.enigmas.length > 1 ? 's' : ''}`;
+      } else {
+        enigmasEl.innerHTML = '';
+      }
+      
+      // Display documents count
+      if (currentProject.files && currentProject.files.length > 0) {
+        docsEl.innerHTML = `<i data-lucide="paperclip" style="width:13px;height:13px"></i> ${currentProject.files.length} document${currentProject.files.length > 1 ? 's' : ''}`;
+        viewDocsBtn.style.display = 'inline-flex';
+      } else {
+        docsEl.innerHTML = '';
+        viewDocsBtn.style.display = 'none';
+      }
+      
+      lucide.createIcons();
+    }
+
+    // View project documents
+    function viewProjectDocuments() {
+      if (!currentProject || !currentProject.files || currentProject.files.length === 0) return;
+      
+      const container = document.getElementById('documentsListModal');
+      container.innerHTML = currentProject.files.map(file => `
+        <div style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem;background:var(--p100);border:1px solid var(--p300);border-radius:var(--r);margin-bottom:0.5rem">
+          <div style="width:40px;height:40px;background:var(--p200);border-radius:var(--r);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <i data-lucide="${getFileIcon(file.type)}" style="width:20px;height:20px;color:var(--gold)"></i>
+          </div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:0.9rem;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(file.name)}</div>
+            <div style="font-size:0.75rem;color:var(--ink4);margin-top:0.15rem">${formatFileSize(file.size)} • Ajouté le ${formatDate(file.uploadedAt)}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.5rem">
+            <span style="padding:0.2rem 0.5rem;background:rgba(184,134,11,0.1);color:var(--gold);font-size:0.7rem;font-weight:600;border-radius:50px">Analysé</span>
+          </div>
+        </div>
+      `).join('');
+      
+      document.getElementById('documentsModal').style.display = 'flex';
+      lucide.createIcons();
+    }
+
+    function closeDocumentsModal() {
+      document.getElementById('documentsModal').style.display = 'none';
+    }
+
+    function getFileIcon(mimeType) {
+      if (!mimeType) return 'file';
+      if (mimeType.includes('pdf')) return 'file-text';
+      if (mimeType.includes('word')) return 'file-text';
+      if (mimeType.includes('image')) return 'image';
+      if (mimeType.includes('text')) return 'file-text';
+      return 'file';
+    }
+
+    function formatFileSize(bytes) {
+      if (!bytes) return '0 B';
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+
+    function formatDate(dateString) {
+      if (!dateString) return 'N/A';
+      const date = new Date(dateString);
+      return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+    });
+
+    // Enigma Selection
+    function onEnigmaChange() {
+      const select = document.getElementById('enigmaSelect');
+      const preview = document.getElementById('enigmaPreview');
+      const enigmaId = select.value;
+
+      if (enigmaId && enigmasData[enigmaId]) {
+        selectedEnigma = enigmasData[enigmaId];
+        
+        // Update visual
+        document.getElementById('enigmaVisual').innerHTML = selectedEnigma.visualIcon;
+        document.getElementById('enigmaTitle').textContent = selectedEnigma.title;
+        document.getElementById('enigmaType').textContent = selectedEnigma.type;
+        document.getElementById('enigmaDifficulty').textContent = selectedEnigma.difficulty;
+        
+        // Visual hints tags
+        const hintsContainer = document.getElementById('enigmaVisualHints');
+        hintsContainer.innerHTML = selectedEnigma.visualHints
+          .map(hint => `<span class="visual-hint-tag">${hint}</span>`)
+          .join('');
+        
+        // Update example text
+        document.getElementById('exampleText').textContent = selectedEnigma.exampleText;
+        
+        preview.classList.add('show');
+        updateSteps(1);
+      } else {
+        selectedEnigma = null;
+        preview.classList.remove('show');
+        document.getElementById('textareaExample').classList.remove('show');
+        updateSteps(0);
+      }
+      checkFormValidity();
+      lucide.createIcons();
+    }
+
+    // Show example when focusing textarea
+    function showExample() {
+      if (selectedEnigma) {
+        document.getElementById('textareaExample').classList.add('show');
+      }
+    }
+
+    // Reasoning Input
+    function onReasoningInput() {
+      const textarea = document.getElementById('reasoningInput');
+      const charCount = document.getElementById('charCount');
+      reasoning = textarea.value;
+      const length = reasoning.length;
+
+      charCount.textContent = `${length} caractères`;
+      charCount.className = 'char-count';
+      
+      if (length > 0 && length < 100) {
+        charCount.classList.add('warning');
+      } else if (length >= 100) {
+        charCount.classList.add('good');
+      }
+
+      if (length >= 50) {
+        updateSteps(2);
+      } else if (selectedEnigma) {
+        updateSteps(1);
+      }
+
+      checkFormValidity();
+    }
+
+    // Update Steps
+    function updateSteps(activeStep) {
+      for (let i = 1; i <= 3; i++) {
+        const step = document.getElementById(`step${i}`);
+        step.classList.remove('active', 'done');
+        if (i < activeStep + 1) {
+          step.classList.add('done');
+        } else if (i === activeStep + 1) {
+          step.classList.add('active');
+        }
+      }
+    }
+
+    // Check Form Validity
+    function checkFormValidity() {
+      const btn = document.getElementById('analyzeBtn');
+      btn.disabled = !selectedEnigma || reasoning.length < 100;
+    }
+
+    // Clear Form
+    function clearForm() {
+      document.getElementById('enigmaSelect').value = '';
+      document.getElementById('reasoningInput').value = '';
+      document.getElementById('enigmaPreview').classList.remove('show');
+      document.getElementById('textareaExample').classList.remove('show');
+      document.getElementById('resultsSection').classList.remove('show');
+      document.getElementById('charCount').textContent = '0 caractères';
+      selectedEnigma = null;
+      reasoning = '';
+      updateSteps(0);
+      checkFormValidity();
+    }
+
+    // Analyze
+    function analyze() {
+      if (!selectedEnigma || reasoning.length < 100) {
+        showToast('Veuillez compléter tous les champs', 'warning');
+        return;
+      }
+
+      showLoading(true);
+      updateSteps(3);
+
+      // Simulate analysis
+      setTimeout(() => {
+        const results = performAnalysis();
+        displayResults(results);
+        showLoading(false);
+        
+        // 🆕 Sauvegarder le score dans le projet
+        if (currentProject) {
+          saveScoreToProject(results.total);
+        }
+      }, 2500);
+    }
+
+    // 🆕 Sauvegarder le dernier score dans le projet
+    function saveScoreToProject(score) {
+      try {
+        // Charger tous les projets
+        const stored = localStorage.getItem('enigmascope_projects');
+        if (!stored) return;
+        
+        let projects = JSON.parse(stored);
+        
+        // Trouver et mettre à jour le projet actuel
+        const projectIndex = projects.findIndex(p => p.id === currentProject.id);
+        if (projectIndex >= 0) {
+          projects[projectIndex].lastScore = score;
+          projects[projectIndex].updatedAt = new Date().toISOString();
+          
+          // Sauvegarder
+          localStorage.setItem('enigmascope_projects', JSON.stringify(projects));
+          
+          // Mettre à jour currentProject
+          currentProject.lastScore = score;
+          sessionStorage.setItem('current_project', JSON.stringify(currentProject));
+          
+          console.log('Score sauvegardé dans le projet:', score);
+        }
+      } catch (e) {
+        console.error('Erreur lors de la sauvegarde du score:', e);
+      }
+    }
+
+    // Perform Analysis (Simulated with better scoring + document context)
+    function performAnalysis() {
+      const text = reasoning.toLowerCase();
+      const weights = selectedEnigma.scoringWeights;
+      
+      // 🆕 BONUS: Analyse contextuelle des documents du projet
+      let documentBonus = 0;
+      let documentInsights = [];
+      
+      if (currentProject && currentProject.files && currentProject.files.length > 0) {
+        documentBonus = 5; // +5% bonus pour avoir des documents de référence
+        documentInsights.push(`Vous avez ${currentProject.files.length} document${currentProject.files.length > 1 ? 's' : ''} de référence joint${currentProject.files.length > 1 ? 's' : ''} à votre projet.`);
+        
+        // Simuler l'extraction de concepts depuis les documents
+        const documentConcepts = extractDocumentConcepts(currentProject.files);
+        if (documentConcepts.length > 0) {
+          const matchingConcepts = documentConcepts.filter(concept => 
+            text.includes(concept.toLowerCase())
+          );
+          
+          if (matchingConcepts.length > 0) {
+            documentBonus += matchingConcepts.length * 2; // +2% par concept utilisé
+            documentInsights.push(`${matchingConcepts.length} concept${matchingConcepts.length > 1 ? 's' : ''} de vos documents utilisé${matchingConcepts.length > 1 ? 's' : ''} dans votre raisonnement.`);
+          }
+        }
+      }
+      
+      // Score textuel
+      let textScore = 30;
+      selectedEnigma.keywords.forEach(kw => {
+        if (text.includes(kw)) textScore += 12;
+      });
+      textScore = Math.min(100, textScore + Math.random() * 15 + documentBonus);
+
+      // Score visuel
+      let visualScore = 25;
+      selectedEnigma.visualHints.forEach(v => {
+        if (text.includes(v)) visualScore += 15;
+      });
+      visualScore = Math.min(100, visualScore + Math.random() * 20);
+
+      // Score structurel
+      let structureScore = 40;
+      if (text.includes(selectedEnigma.type.toLowerCase())) structureScore += 25;
+      if (text.length > 300) structureScore += 15;
+      if (text.match(/donc|car|parce|ainsi|d'où/)) structureScore += 10;
+      structureScore = Math.min(100, structureScore + Math.random() * 10);
+
+      // Score factuel
+      let factsScore = 35 + Math.random() * 40;
+      if (text.match(/\d+\s*(km|m|mètres|kilomètres)/)) factsScore += 15;
+      factsScore = Math.min(100, factsScore);
+
+      // Score total
+      const total = Math.round(
+        textScore * weights.text + 
+        visualScore * weights.visual + 
+        structureScore * weights.structure + 
+        factsScore * weights.facts
+      );
+
+      // Determine level
+      let level;
+      if (total >= 80) level = 'excellent';
+      else if (total >= 65) level = 'good';
+      else if (total >= 45) level = 'medium';
+      else level = 'weak';
+
+      // Generate contextual feedback
+      const strengths = [];
+      const weaknesses = [];
+      const suggestions = [];
+
+      // 🆕 Ajouter insights des documents en premier
+      if (documentInsights.length > 0) {
+        strengths.push(`📚 **Utilisation de documents** : ${documentInsights.join(' ')}`);
+      }
+
+      if (textScore > 60) {
+        strengths.push(`Excellente compréhension du texte. Vous avez bien identifié les métaphores clés de l'énigme.`);
+      } else {
+        weaknesses.push("Le lien avec le texte original pourrait être renforcé. Relisez attentivement les phrases-clés.");
+      }
+
+      if (visualScore > 50) {
+        strengths.push(`Bonne exploitation des éléments visuels. Les symboles de l'illustration sont intégrés à votre raisonnement.`);
+      } else {
+        suggestions.push(`Examinez plus attentivement l'illustration. Chaque détail visuel (${selectedEnigma.visualHints.slice(0,2).join(', ')}) peut apporter un indice.`);
+      }
+
+      if (structureScore > 55) {
+        strengths.push("La structure logique de l'argumentation est claire et progressive.");
+      } else {
+        weaknesses.push(`Le type de réponse attendu (${selectedEnigma.type}) n'est pas clairement identifié ou justifié.`);
+      }
+
+      if (factsScore < 50) {
+        suggestions.push("Vérifiez la cohérence des distances, coordonnées ou mesures que vous mentionnez.");
+      }
+
+      // 🆕 Suggestion basée sur les documents non utilisés
+      if (currentProject && currentProject.files && currentProject.files.length > 0 && documentBonus < 10) {
+        suggestions.push(`💡 Vos documents de référence contiennent peut-être des informations complémentaires. Relisez-les pour enrichir votre analyse.`);
+      }
+
+      // Ensure minimum feedback
+      if (strengths.length < 2 && total >= 50) {
+        strengths.push("L'effort de synthèse des différents indices est appréciable.");
+      }
+      if (suggestions.length === 0) {
+        suggestions.push("Continuez à explorer les connexions entre cette énigme et les suivantes de la chasse.");
+      }
+
+      return {
+        total,
+        level,
+        text: Math.round(textScore),
+        visual: Math.round(visualScore),
+        structure: Math.round(structureScore),
+        facts: Math.round(factsScore),
+        strengths: strengths.slice(0, 3),
+        weaknesses: weaknesses.slice(0, 1),
+        suggestions: suggestions.slice(0, 2),
+        mentorAdvice: getMentorAdvice(level, total),
+        documentBonus: documentBonus
+      };
+    }
+
+    // 🆕 Extraire les concepts clés depuis les métadonnées des documents
+    function extractDocumentConcepts(files) {
+      // En production, ceci serait fait par une vraie analyse OCR/NLP des PDF
+      // Pour la démo, on simule avec des concepts basés sur les noms de fichiers
+      const concepts = [];
+      
+      files.forEach(file => {
+        const name = file.name.toLowerCase();
+        
+        // Extraire des mots-clés du nom de fichier
+        if (name.includes('bourges')) concepts.push('bourges');
+        if (name.includes('cathédrale')) concepts.push('cathédrale');
+        if (name.includes('carte')) concepts.push('carte', 'géographie');
+        if (name.includes('nord')) concepts.push('nord', 'direction');
+        if (name.includes('étoile')) concepts.push('étoile', 'polaire');
+        if (name.includes('530')) concepts.push('530', 'première énigme');
+        if (name.includes('780')) concepts.push('780', 'lumière');
+      });
+      
+      return [...new Set(concepts)]; // Remove duplicates
+    }
+
+    // Get mentor advice based on level
+    function getMentorAdvice(level, score) {
+      const adviceMap = {
+        'excellent': `Remarquable ! Avec un score de ${score}, votre raisonnement montre une maîtrise des différentes dimensions de l'énigme. <strong>Prochaine étape</strong> : reliez cette solution aux énigmes suivantes pour valider votre parcours global.`,
+        'good': `Solide travail ! Votre score de ${score} indique une bonne compréhension. <strong>Pour progresser</strong> : approfondissez les liens entre texte et illustration, et vérifiez la cohérence avec les autres énigmes.`,
+        'medium': `Vous êtes sur une piste intéressante (${score}/100). Votre raisonnement a du potentiel. <strong>Conseil</strong> : structurez davantage votre argumentation et exploitez mieux les éléments visuels.`,
+        'weak': `Pas de découragement ! Avec ${score}/100, vous êtes en phase d'exploration. <strong>Reprenez</strong> : (1) relisez le texte mot à mot, (2) analysez chaque symbole de l'illustration, (3) construisez votre raisonnement étape par étape.`
+      };
+      return adviceMap[level];
+    }
+
+    // Display Results
+    function displayResults(results) {
+      const section = document.getElementById('resultsSection');
+      const labelData = scoringLabels[results.level];
+      
+      // Score with emotion
+      const scoreRing = document.getElementById('scoreRing');
+      const scoreValue = document.getElementById('scoreValue');
+      const scoreEmotion = document.getElementById('scoreEmotion');
+      const scoreBadge = document.getElementById('scoreBadge');
+      const scoreBadgeText = document.getElementById('scoreBadgeText');
+
+      const scoreColor = results.level === 'excellent' || results.level === 'good' ? 'var(--green)' : 
+                        results.level === 'medium' ? 'var(--orange)' : 'var(--red)';
+
+      scoreRing.style.setProperty('--score', results.total);
+      scoreRing.style.setProperty('--score-color', scoreColor);
+      scoreValue.textContent = results.total;
+      scoreEmotion.textContent = labelData.emotion;
+      scoreBadge.className = `score-badge ${labelData.badge}`;
+      scoreBadge.innerHTML = `<i data-lucide="${labelData.icon}"></i><span>${labelData.text}</span>`;
+
+      // Analysis Grid
+      const analysisGrid = document.getElementById('analysisGrid');
+      const analyses = [
+        { key: 'text', title: 'Cohérence textuelle', icon: 'file-text', score: results.text },
+        { key: 'visual', title: 'Cohérence visuelle', icon: 'image', score: results.visual },
+        { key: 'structure', title: 'Cohérence structurelle', icon: 'puzzle', score: results.structure },
+        { key: 'facts', title: 'Cohérence factuelle', icon: 'ruler', score: results.facts }
+      ];
+
+      analysisGrid.innerHTML = analyses.map(a => {
+        const level = a.score >= 65 ? 'high' : a.score >= 40 ? 'medium' : 'low';
+        const desc = getAnalysisDescription(a.key, a.score);
+        return `
+          <div class="analysis-card">
+            <div class="analysis-card-header">
+              <div class="analysis-card-title">
+                <i data-lucide="${a.icon}"></i>
+                ${a.title}
+              </div>
+              <span class="analysis-score ${level}">${a.score}%</span>
+            </div>
+            <div class="analysis-bar">
+              <div class="analysis-bar-fill ${level}" style="width: ${a.score}%"></div>
+            </div>
+            <p class="analysis-text">${desc}</p>
+          </div>
+        `;
+      }).join('');
+
+      // Feedback with mentor section
+      const feedbackList = document.getElementById('feedbackList');
+      feedbackList.innerHTML = `
+        <div class="feedback-item mentor">
+          <div class="feedback-icon"><i data-lucide="user-check"></i></div>
+          <div class="feedback-content">
+            <div class="feedback-label">Votre mentor EnigmaScope</div>
+            <p class="feedback-text">${results.mentorAdvice}</p>
+          </div>
+        </div>
+        ${results.strengths.map(s => `
+          <div class="feedback-item strength">
+            <div class="feedback-icon"><i data-lucide="check"></i></div>
+            <div class="feedback-content">
+              <div class="feedback-label">Point fort</div>
+              <p class="feedback-text">${s}</p>
+            </div>
+          </div>
+        `).join('')}
+        ${results.weaknesses.map(w => `
+          <div class="feedback-item weakness">
+            <div class="feedback-icon"><i data-lucide="alert-triangle"></i></div>
+            <div class="feedback-content">
+              <div class="feedback-label">À améliorer</div>
+              <p class="feedback-text">${w}</p>
+            </div>
+          </div>
+        `).join('')}
+        ${results.suggestions.map(s => `
+          <div class="feedback-item suggestion">
+            <div class="feedback-icon"><i data-lucide="compass"></i></div>
+            <div class="feedback-content">
+              <div class="feedback-label">Piste à explorer</div>
+              <p class="feedback-text">${s}</p>
+            </div>
+          </div>
+        `).join('')}
+      `;
+
+      section.classList.add('show');
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      lucide.createIcons();
+    }
+
+    // Get Analysis Description
+    function getAnalysisDescription(key, score) {
+      const descriptions = {
+        text: {
+          high: "Excellente compréhension du texte. Les idées-clés et métaphores sont parfaitement intégrées.",
+          medium: "Compréhension partielle. Certaines nuances du texte pourraient être mieux exploitées.",
+          low: "Le lien avec le texte original est ténu. Relisez attentivement chaque phrase de l'énigme."
+        },
+        visual: {
+          high: "Les éléments visuels sont parfaitement intégrés et justifiés dans votre raisonnement.",
+          medium: "L'illustration est prise en compte mais son exploitation pourrait être approfondie.",
+          low: "L'illustration contient des indices cruciaux que vous n'avez pas encore exploités."
+        },
+        structure: {
+          high: "La structure argumentative est solide, progressive et aboutit à une conclusion claire.",
+          medium: "Le raisonnement est présent mais manque parfois de liens logiques explicites.",
+          low: "L'argumentation manque de structure. Clarifiez vos étapes de déduction."
+        },
+        facts: {
+          high: "Les éléments factuels (mesures, directions, lieux) sont cohérents et vérifiables.",
+          medium: "Quelques imprécisions dans les données factuelles mentionnées.",
+          low: "Attention aux incohérences dans les mesures, directions ou coordonnées évoquées."
+        }
+      };
+      const level = score >= 65 ? 'high' : score >= 40 ? 'medium' : 'low';
+      return descriptions[key][level];
+    }
+
+    // Loading
+    function showLoading(show) {
+      const overlay = document.getElementById('loadingOverlay');
+      const texts = [
+        "Analyse du contexte textuel...",
+        "Étude des éléments visuels...",
+        "Vérification de la structure logique...",
+        "Évaluation factuelle...",
+        "Synthèse des résultats..."
+      ];
+      
+      if (show) {
+        overlay.classList.add('show');
+        let i = 0;
+        const interval = setInterval(() => {
+          document.getElementById('loadingText').textContent = texts[i % texts.length];
+          i++;
+        }, 500);
+        overlay.dataset.interval = interval;
+      } else {
+        clearInterval(overlay.dataset.interval);
+        overlay.classList.remove('show');
+      }
+    }
+
+    // Toast
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `<i data-lucide="alert-triangle"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => toast.remove(), 4000);
+    }
+  </script>
+</body>
+</html>
